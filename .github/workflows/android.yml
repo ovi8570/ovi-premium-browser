@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
 
@@ -38,8 +37,8 @@ jobs:
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
+          sed -i 's/singleLine = true/isSingleLine = true/g' app/src/main/java/com/ovi/premiumbrowser/MainActivity.kt
           echo "dependencies { implementation 'androidx.activity:activity:1.9.2' }" >> app/build.gradle
-
           cat >> app/build.gradle <<'EOF'
           android {
               compileOptions {
@@ -47,14 +46,12 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-
           tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
               kotlinOptions {
                   jvmTarget = "17"
               }
           }
           EOF
-
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
