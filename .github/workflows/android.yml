@@ -8,18 +8,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find and extract project ZIP
+      - name: Extract project
         run: |
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          test -n "$ZIP"
           mkdir source
           unzip "$ZIP" -d source
           PROJECT_DIR=$(find source -name settings.gradle -printf '%h\n' | head -n 1)
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -27,21 +30,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Add required Android dependency
-        run: |
-          echo "dependencies { implementation 'androidx.activity:activity:1.9.2' }" >> "$PROJECT_DIR/app/build.gradle"
-
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
+          echo "dependencies { implementation 'androidx.activity:activity:1.9.2' }" >> app/build.gradle
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
