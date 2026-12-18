@@ -39,6 +39,22 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           echo "dependencies { implementation 'androidx.activity:activity:1.9.2' }" >> app/build.gradle
+
+          cat >> app/build.gradle <<'EOF'
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
